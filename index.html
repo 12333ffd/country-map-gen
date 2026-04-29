@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fictional Country Map Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .world-map {
+            background: linear-gradient(to bottom, #87ceeb 0%, #e0f6ff 100%);
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 400px;
+            position: relative;
+            border: 3px solid #333;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .country-marker {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: popIn 0.5s ease-out;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .country-marker:hover {
+            transform: scale(1.2);
+            filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.5));
+        }
+
+        .flag {
+            width: 100%;
+            height: 100%;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            border: 2px solid white;
+            position: relative;
+        }
+
+        .country-info {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            border: 2px solid #ddd;
+        }
+
+        .current-country {
+            margin-bottom: 30px;
+        }
+
+        .current-country h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .flag-display {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .flag-display .flag {
+            width: 120px;
+            height: 80px;
+            font-size: 60px;
+            margin: 0 auto;
+            border-radius: 3px;
+        }
+
+        .stats {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border-top: 3px solid #764ba2;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .stat-row:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: #666;
+            font-weight: bold;
+        }
+
+        .stat-value {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .button-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 10px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        .timer {
+            text-align: center;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+
+        @media (max-width: 900px) {
+            .game-board {
+                grid-template-columns: 1fr;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌍 Fictional Country Map Game</h1>
+        
+        <div class="timer">
+            <span id="timer">New country in: 5s</span>
+        </div>
+
+        <div class="game-board">
+            <div class="world-map" id="worldMap">
+                <!-- Country markers will be added here -->
+            </div>
+
+            <div class="country-info">
+                <div class="current-country">
+                    <h2>Current Country</h2>
+                    <div class="flag-display">
+                        <div class="flag" id="mainFlag">🏳️</div>
+                    </div>
+                    
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Country Name</div>
+                            <div class="info-value" id="countryName">-</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Capital</div>
+                            <div class="info-value" id="capital">-</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Population</div>
+                            <div class="info-value" id="population">-</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Continent</div>
+                            <div class="info-value" id="continent">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats">
+                    <h3 style="margin-bottom: 15px; color: #764ba2;">Game Stats</h3>
+                    <div class="stat-row">
+                        <span class="stat-label">Countries Discovered:</span>
+                        <span class="stat-value" id="discoveredCount">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Countries on Map:</span>
+                        <span class="stat-value" id="mapCount">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Game Time:</span>
+                        <span class="stat-value" id="gameTime">0s</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="button-container">
+            <button onclick="startNewGame()">🎮 New Game</button>
+            <button onclick="clearMap()">🗑️ Clear Map</button>
+            <button onclick="toggleAutoSpawn()">⏸️ <span id="toggleText">Pause</span> Spawn</button>
+        </div>
+    </div>
+
+    <script>
+        // Fictional country data generator
+        const adjectives = ['North', 'South', 'East', 'West', 'New', 'Grand', 'United', 'Free', 'Royal', 'Imperial', 'Pacific', 'Alpine', 'Tropical'];
+        const nouns = ['Atlantis', 'Zealand', 'Gondor', 'Narnia', 'Avalon', 'Eldora', 'Meridia', 'Aurelia', 'Cascadia', 'Terramar', 'Azura', 'Solaria', 'Lumina'];
+        const capitals = ['Crystal City', 'Port Royal', 'Star Haven', 'Dragon Falls', 'Silver Bay', 'Golden Peak', 'Mystic Vale', 'Sunset Harbor', 'Moonrise Town', 'Azure Springs'];
+        const continents = ['Novaterra', 'Pangaea Prime', 'Epsilon', 'Zenithia', 'Harmonia', 'Infinitas'];
+
+        // Game state
+        let gameState = {
+            countries: [],
+            discovered: 0,
+            gameTime: 0,
+            isRunning: true,
+            currentCountry: null,
+            spawnInterval: null,
+            gameInterval: null
+        };
+
+        // Generate random color
+        function generateRandomColor() {
+            const hue = Math.floor(Math.random() * 360);
+            const saturation = Math.floor(Math.random() * 40) + 60;
+            const lightness = Math.floor(Math.random() * 30) + 50;
+            return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+        }
+
+        // Generate flag pattern
+        function generateFlagPattern() {
+            const patterns = ['🟥', '🟧', '🟨', '🟩', '🟦', '🟪', '⬛', '⬜', '🔶', '🔷', '🔸', '🔹', '🌟', '⭐', '✨', '🎯'];
+            const pattern1 = patterns[Math.floor(Math.random() * patterns.length)];
+            const pattern2 = patterns[Math.floor(Math.random() * patterns.length)];
+            const pattern3 = patterns[Math.floor(Math.random() * patterns.length)];
+            return `${pattern1}${pattern2}${pattern3}`;
+        }
+
+        // Generate fictional country
+        function generateCountry() {
+            const adj = adjectives[Math.floor(Math.random() * adjectives.length)];
+            const noun = nouns[Math.floor(Math.random() * nouns.length)];
+            const countryName = `${adj} ${noun}`;
+            
+            return {
+                id: Date.now() + Math.random(),
+                name: countryName,
+                capital: capitals[Math.floor(Math.random() * capitals.length)],
+                population: Math.floor(Math.random() * 50000000) + 1000000,
+                continent: continents[Math.floor(Math.random() * continents.length)],
+                flag: generateFlagPattern(),
+                color: generateRandomColor(),
+                x: Math.random() * 90 + 5,
+                y: Math.random() * 85 + 5,
+                discovered: false
+            };
+        }
+
+        // Display country info
+        function displayCountry(country) {
+            gameState.currentCountry = country;
+            document.getElementById('countryName').textContent = country.name;
+            document.getElementById('capital').textContent = country.capital;
+            document.getElementById('population').textContent = country.population.toLocaleString();
+            document.getElementById('continent').textContent = country.continent;
+            document.getElementById('mainFlag').textContent = country.flag;
+        }
+
+        // Create marker on map
+        function createMarker(country) {
+            const marker = document.createElement('div');
+            marker.className = 'country-marker';
+            marker.style.left = country.x + '%';
+            marker.style.top = country.y + '%';
+            marker.style.transform = 'translate(-50%, -50%)';
+            
+            const flag = document.createElement('div');
+            flag.className = 'flag';
+            flag.textContent = country.flag;
+            flag.style.backgroundColor = country.color;
+            
+            marker.appendChild(flag);
+            marker.onclick = () => {
+                displayCountry(country);
+                if (!country.discovered) {
+                    country.discovered = true;
+                    gameState.discovered++;
+                    updateStats();
+                }
+            };
+            
+            document.getElementById('worldMap').appendChild(marker);
+        }
+
+        // Spawn new country
+        function spawnCountry() {
+            if (!gameState.isRunning) return;
+            
+            const newCountry = generateCountry();
+            gameState.countries.push(newCountry);
+            createMarker(newCountry);
+            displayCountry(newCountry);
+            updateStats();
+            resetTimer();
+        }
+
+        // Update statistics
+        function updateStats() {
+            document.getElementById('discoveredCount').textContent = gameState.discovered;
+            document.getElementById('mapCount').textContent = gameState.countries.length;
+        }
+
+        // Reset timer display
+        function resetTimer() {
+            let timeLeft = 5;
+            const updateTimer = () => {
+                if (timeLeft > 0) {
+                    document.getElementById('timer').textContent = `New country in: ${timeLeft}s`;
+                    timeLeft--;
+                }
+            };
+            updateTimer();
+        }
+
+        // Game loop
+        function startGameTimer() {
+            gameState.gameInterval = setInterval(() => {
+                gameState.gameTime++;
+                document.getElementById('gameTime').textContent = gameState.gameTime + 's';
+            }, 1000);
+        }
+
+        // Start automatic spawning
+        function startAutoSpawn() {
+            if (gameState.spawnInterval) clearInterval(gameState.spawnInterval);
+            spawnCountry();
+            gameState.spawnInterval = setInterval(spawnCountry, 5000);
+        }
+
+        // Toggle spawn
+        function toggleAutoSpawn() {
+            gameState.isRunning = !gameState.isRunning;
+            const toggleText = document.getElementById('toggleText');
+            if (gameState.isRunning) {
+                toggleText.textContent = 'Pause';
+                startAutoSpawn();
+            } else {
+                toggleText.textContent = 'Resume';
+                if (gameState.spawnInterval) clearInterval(gameState.spawnInterval);
+            }
+        }
+
+        // Clear map
+        function clearMap() {
+            document.getElementById('worldMap').innerHTML = '';
+            gameState.countries = [];
+            gameState.discovered = 0;
+            gameState.currentCountry = null;
+            updateStats();
+            document.getElementById('countryName').textContent = '-';
+            document.getElementById('capital').textContent = '-';
+            document.getElementById('population').textContent = '-';
+            document.getElementById('continent').textContent = '-';
+            document.getElementById('mainFlag').textContent = '🏳️';
+        }
+
+        // Start new game
+        function startNewGame() {
+            clearMap();
+            gameState.gameTime = 0;
+            gameState.discovered = 0;
+            gameState.isRunning = true;
+            if (gameState.spawnInterval) clearInterval(gameState.spawnInterval);
+            if (gameState.gameInterval) clearInterval(gameState.gameInterval);
+            document.getElementById('toggleText').textContent = 'Pause';
+            startGameTimer();
+            startAutoSpawn();
+        }
+
+        // Initialize game on page load
+        window.addEventListener('load', () => {
+            startNewGame();
+        });
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (gameState.spawnInterval) clearInterval(gameState.spawnInterval);
+            if (gameState.gameInterval) clearInterval(gameState.gameInterval);
+        });
+    </script>
+</body>
+</html>
